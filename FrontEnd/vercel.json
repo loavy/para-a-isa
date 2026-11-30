@@ -2,7 +2,7 @@
   "version": 2,
   "builds": [
     {
-      "src": "BackEnd/app.js",
+      "src": "BackEnd/src/app.js",
       "use": "@vercel/node"
     },
     {
@@ -15,12 +15,8 @@
   ],
   "routes": [
     {
-      "src": "^/api$",
-      "dest": "/BackEnd/app.js"
-    },
-    {
       "src": "/api/(.*)",
-      "dest": "/BackEnd/app.js"
+      "dest": "BackEnd/app.js"
     },
     {
       "handle": "filesystem"
