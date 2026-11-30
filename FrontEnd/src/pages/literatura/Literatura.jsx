@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Navbar from "../../components/Navbar";
+import { apiUrl } from "../../services/api";
 import styles from "./styles.module.css";
 
 export default function Literatura() {
@@ -23,7 +24,7 @@ export default function Literatura() {
       setErro("");
 
       try {
-        const resposta = await fetch(`/api/questoes?${parametros}`, {
+        const resposta = await fetch(apiUrl(`/api/questoes?${parametros}`), {
           signal: controller.signal,
         });
         if (!resposta.ok) {
