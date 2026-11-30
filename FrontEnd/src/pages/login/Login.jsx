@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { apiUrl } from "../../services/api";
 import styles from "./styles.module.css";
 
 export default function Login() {
@@ -25,7 +26,7 @@ export default function Login() {
 
     try {
         // Faz uma requisição POST para o backend.
-      const response = await fetch("/api/auth/login", {
+      const response = await fetch(apiUrl("/api/auth/login"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
 
