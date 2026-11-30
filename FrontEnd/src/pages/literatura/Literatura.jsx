@@ -102,9 +102,9 @@ export default function Literatura() {
             onChange={(event) => setDificuldade(event.target.value)}
           >
             <option value="">Todas as Dificuldades</option>
-            <option value="Fácil">Baixa</option>
-            <option value="Médio">Média</option>
-            <option value="Difícil">Alta</option>
+            <option value="Baixa">Baixa</option>
+            <option value="Média">Média</option>
+            <option value="Alta">Alta</option>
           </select>
         </label>
       </div>
