@@ -2,10 +2,12 @@ jest.mock('../BackEnd/src/Config/database', () => ({
     query: jest.fn()
 }));
 
+// Esses testes verificam se o model monta corretamente a consulta SQL.
 const pool = require('../BackEnd/src/Config/database');
 const filtroModel = require('../BackEnd/src/Models/filtragemModel');
 
 beforeEach(() => {
+    // Começa cada teste sem chamadas anteriores e com uma resposta vazia.
     jest.clearAllMocks();
     pool.query.mockResolvedValue({ rows: [] });
 });

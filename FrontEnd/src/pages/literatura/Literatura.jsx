@@ -2,12 +2,16 @@ import { useEffect, useState } from "react";
 import Navbar from "../../components/Navbar";
 import styles from "./styles.module.css";
 
+// Página de questões de literatura com filtros por tema, banca e dificuldade.
 export default function Literatura() {
+  // Guarda os filtros escolhidos pelo usuário.
   const [banca, setBanca] = useState("");
   const [tema, setTema] = useState("");
   const [dificuldade, setDificuldade] = useState("");
+  // Guarda a lista de questões recebida da API.
   const [questoes, setQuestoes] = useState([]);
 
+  // Atualiza as questões sempre que o usuário altera um filtro.
   useEffect(() => {
     async function buscarQuestoes() {
       let url = "/api/questoes?";

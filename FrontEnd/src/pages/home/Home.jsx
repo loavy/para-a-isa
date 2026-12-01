@@ -1,6 +1,7 @@
 import Navbar from "../../components/Navbar";
 import styles from "./styles.module.css";
 
+// Página inicial do projeto, com apresentação e objetivo.
 function Home() {
   return (
     <div className={styles.page}>

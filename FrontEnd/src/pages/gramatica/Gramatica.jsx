@@ -2,16 +2,21 @@ import { useEffect, useState } from "react";
 import Navbar from "../../components/Navbar";
 import styles from "./styles.module.css";
 
+// Página de questões de gramática com filtros por tema, banca e dificuldade.
 export default function Gramatica() {
+  // Guarda os filtros escolhidos pelo usuário.
   const [banca, setBanca] = useState("");
   const [tema, setTema] = useState("");
   const [dificuldade, setDificuldade] = useState("");
+  // Guarda as questões recebidas da API.
   const [questoes, setQuestoes] = useState([]);
 
+  // Busca novamente as questões quando algum filtro muda.
   useEffect(() => {
     async function buscarQuestoes() {
       let url = "/api/questoes?";
 
+      // Adiciona somente os filtros que foram selecionados.
       if (banca) url += `instituicao=${encodeURIComponent(banca)}&`;
       if (tema) url += `nomet=${encodeURIComponent(tema)}&`;
       if (dificuldade) url += `nomed=${encodeURIComponent(dificuldade)}`;

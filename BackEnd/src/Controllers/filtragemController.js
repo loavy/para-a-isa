@@ -1,11 +1,12 @@
 const filtroModel = require("../Models/filtragemModel");
 
+// Recebe os filtros enviados pela página e devolve as questões encontradas.
 async function buscarQuestoes(req, res){
-
     try{
-
+        // Os filtros são enviados pela URL.
         const { nomet, instituicao, nomed } = req.query;
 
+        // Busca as questões no banco usando os filtros informados.
         const resultado = await filtroModel.buscarQuestoes(
             nomet,
             instituicao,

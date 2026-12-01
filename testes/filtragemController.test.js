@@ -2,9 +2,11 @@ jest.mock('../BackEnd/src/Models/filtragemModel', () => ({
     buscarQuestoes: jest.fn()
 }));
 
+// Esses testes verificam a comunicação entre o controller e o model.
 const filtroModel = require('../BackEnd/src/Models/filtragemModel');
 const { buscarQuestoes } = require('../BackEnd/src/Controllers/filtragemController');
 
+// Simula a resposta HTTP devolvida pelo controller.
 function criarResposta() {
     return {
         status: jest.fn().mockReturnThis(),
@@ -13,6 +15,7 @@ function criarResposta() {
 }
 
 beforeEach(() => {
+    // Limpa chamadas anteriores para que cada teste comece isolado.
     jest.clearAllMocks();
 });
 

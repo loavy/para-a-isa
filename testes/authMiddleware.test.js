@@ -1,8 +1,10 @@
 process.env.JWT_SECRET = 'chave_teste_123';
 
+// O middleware usado nestes testes verifica o token antes de liberar o acesso.
 const jwt = require('jsonwebtoken');
 const { verificarToken } = require('../BackEnd/src/middleware/authMiddleware');
 
+// Simula a resposta da API para conferir o status enviado em cada caso.
 function criarResposta() {
     return {
         status: jest.fn().mockReturnThis(),
