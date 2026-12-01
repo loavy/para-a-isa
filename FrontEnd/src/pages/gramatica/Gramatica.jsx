@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Navbar from "../../components/Navbar";
+import { apiUrl } from "../../services/api";
 import styles from "./styles.module.css";
 
 // Página de questões de gramática com filtros por tema, banca e dificuldade.
@@ -10,26 +11,47 @@ export default function Gramatica() {
   const [dificuldade, setDificuldade] = useState("");
   // Guarda as questões recebidas da API.
   const [questoes, setQuestoes] = useState([]);
+  const [erro, setErro] = useState("");
+  const [carregando, setCarregando] = useState(true);
 
   // Busca novamente as questões quando algum filtro muda.
   useEffect(() => {
+    const controller = new AbortController();
+
     async function buscarQuestoes() {
       let url = "/api/questoes?";
 
-      // Adiciona somente os filtros que foram selecionados.
       if (banca) url += `instituicao=${encodeURIComponent(banca)}&`;
       if (tema) url += `nomet=${encodeURIComponent(tema)}&`;
       if (dificuldade) url += `nomed=${encodeURIComponent(dificuldade)}`;
 
       try {
-        const resposta = await fetch(url);
-        setQuestoes(await resposta.json());
+        const resposta = await fetch(apiUrl(`/api/questoes?${parametros}`), {
+          signal: controller.signal,
+        });
+        if (!resposta.ok) {
+          throw new Error(`A API respondeu com status ${resposta.status}`);
+        }
+
+        const dados = await resposta.json();
+        if (!Array.isArray(dados)) {
+          throw new Error("A API não retornou uma lista de questões");
+        }
+
+        setQuestoes(dados);
       } catch (error) {
+        if (error.name === "AbortError") return;
         console.error("Erro ao buscar questões:", error);
+        setQuestoes([]);
+        setErro("Não foi possível carregar as questões. Tente novamente.");
+      } finally {
+        if (!controller.signal.aborted) setCarregando(false);
       }
     }
 
     buscarQuestoes();
+
+    return () => controller.abort();
   }, [banca, tema, dificuldade]);
 
   return (
@@ -85,6 +107,11 @@ export default function Gramatica() {
       </div>
 
       <div className={styles.results}>
+        {carregando && <p role="status">Carregando questões...</p>}
+        {erro && <p role="alert">{erro}</p>}
+        {!carregando && !erro && questoes.length === 0 && (
+          <p>Nenhuma questão encontrada para esses filtros.</p>
+        )}
         {questoes.map((questao, index) => (
           <details className={styles.question} key={questao.idq || index}>
             <summary className={styles.questionSummary}>
