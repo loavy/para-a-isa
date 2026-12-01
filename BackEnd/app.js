@@ -7,10 +7,23 @@ const cors = require('cors');
 const app = express();
 
 const PORT = process.env.PORT || 3000;
+const frontendOrigins = (process.env.FRONTEND_URL || '')
+    .split(',')
+    .map(origin => origin.trim())
+    .filter(Boolean);
+const allowedOrigins = new Set([
+    ...frontendOrigins,
+    'http://localhost:8081',
+    'http://127.0.0.1:8081'
+]);
 
 // Configurações do servidor
 app.use(cors({
-    origin: process.env.FRONTEND_URL || '*'
+    origin: !process.env.FRONTEND_URL || frontendOrigins.includes('*')
+        ? '*'
+        : (origin, callback) => {
+            callback(null, !origin || allowedOrigins.has(origin));
+        }
 }));
 
 app.use(express.json());
