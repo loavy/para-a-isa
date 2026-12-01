@@ -19,12 +19,13 @@ export default function Gramatica() {
     const controller = new AbortController();
 
     async function buscarQuestoes() {
-      let url = "/api/questoes?";
+      const parametros = new URLSearchParams();
+      if (banca) parametros.set("instituicao", banca);
+      if (tema) parametros.set("nomet", tema);
+      if (dificuldade) parametros.set("nomed", dificuldade);
 
-      if (banca) url += `instituicao=${encodeURIComponent(banca)}&`;
-      if (tema) url += `nomet=${encodeURIComponent(tema)}&`;
-      if (dificuldade) url += `nomed=${encodeURIComponent(dificuldade)}`;
-
+      setCarregando(true);
+      setErro("");
       try {
         const resposta = await fetch(apiUrl(`/api/questoes?${parametros}`), {
           signal: controller.signal,
@@ -42,8 +43,8 @@ export default function Gramatica() {
       } catch (error) {
         if (error.name === "AbortError") return;
         console.error("Erro ao buscar questões:", error);
-        setQuestoes([]);
         setErro("Não foi possível carregar as questões. Tente novamente.");
+        setQuestoes([]);
       } finally {
         if (!controller.signal.aborted) setCarregando(false);
       }
