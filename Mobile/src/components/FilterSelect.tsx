@@ -5,45 +5,67 @@ import {
   Pressable,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import { colors, ui } from "../theme";
+import { colors, fonts, ui } from "../theme";
 
 type Props = {
   label: string;
   value: string;
+  placeholder: string;
   options: string[];
   onChange: (value: string) => void;
 };
-export function FilterSelect({ label, value, options, onChange }: Props) {
+export function FilterSelect({
+  label,
+  value,
+  placeholder,
+  options,
+  onChange,
+}: Props) {
   const [open, setOpen] = useState(false);
+  const { width } = useWindowDimensions();
+  const stacked = width <= 700;
   function select(next: string) {
     onChange(next);
     setOpen(false);
   }
   return (
-    <View>
-      <Text style={ui.label}>{label}</Text>
+    <View style={[styles.group, { flex: stacked ? undefined : 1 }]}>
+      <Text
+        style={[
+          styles.label,
+          {
+            width: stacked ? 112 : undefined,
+            fontSize: stacked ? 20 : Math.max(20, Math.min(32, width * 0.025)),
+          },
+        ]}
+      >
+        {label}
+      </Text>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${label}: ${value || "Todos"}`}
+        accessibilityLabel={label + ": " + (value || placeholder)}
         accessibilityState={{ expanded: open }}
         onPress={() => setOpen(true)}
-        style={styles.select}
+        style={[styles.select, { minHeight: stacked ? 46 : 54 }]}
       >
-        <Text style={[ui.body, { flex: 1 }]}>{value || "Todos"}</Text>
+        <Text numberOfLines={1} style={styles.value}>
+          {value || placeholder}
+        </Text>
         <MaterialCommunityIcons
-          name="chevron-down"
-          size={22}
-          color={colors.wine}
+          name="chevron-left"
+          size={23}
+          color={colors.white}
         />
       </Pressable>
       <Modal
         visible={open}
         transparent
-        animationType="slide"
+        animationType="fade"
         onRequestClose={() => setOpen(false)}
       >
         <View style={styles.backdrop}>
@@ -79,14 +101,17 @@ export function FilterSelect({ label, value, options, onChange }: Props) {
               renderItem={({ item }) => (
                 <Pressable
                   accessibilityRole="radio"
+                  accessibilityLabel={item || placeholder}
                   accessibilityState={{ checked: value === item }}
                   onPress={() => select(item)}
                   style={[
                     styles.option,
-                    value === item && { backgroundColor: colors.cream },
+                    value === item && { backgroundColor: "#f4c78b" },
                   ]}
                 >
-                  <Text style={[ui.body, { flex: 1 }]}>{item || "Todos"}</Text>
+                  <Text style={[ui.body, { flex: 1 }]}>
+                    {item || placeholder}
+                  </Text>
                   {value === item && (
                     <MaterialCommunityIcons
                       name="check"
@@ -104,28 +129,40 @@ export function FilterSelect({ label, value, options, onChange }: Props) {
   );
 }
 const styles = StyleSheet.create({
+  group: { flexDirection: "row", alignItems: "center", gap: 16, minWidth: 0 },
+  label: { fontFamily: fonts.question, color: colors.white, fontWeight: "700" },
   select: {
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: 12,
-    backgroundColor: colors.white,
+    flex: 1,
+    minWidth: 0,
+    borderRadius: 24,
+    backgroundColor: colors.rose,
     flexDirection: "row",
     alignItems: "center",
-    padding: 13,
+    paddingLeft: 18,
+    paddingRight: 10,
     gap: 8,
-    minHeight: 52,
+  },
+  value: {
+    flex: 1,
+    color: colors.white,
+    fontFamily: fonts.question,
+    fontSize: 15,
+    fontWeight: "700",
   },
   backdrop: {
     flex: 1,
     backgroundColor: "rgba(20, 5, 8, 0.5)",
-    justifyContent: "flex-end",
+    justifyContent: "center",
+    padding: 20,
   },
   sheet: {
+    width: "100%",
+    maxWidth: 500,
     maxHeight: "80%",
-    backgroundColor: colors.paper,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: 20,
+    alignSelf: "center",
+    backgroundColor: colors.cream,
+    borderRadius: 14,
+    padding: 16,
   },
   heading: {
     flexDirection: "row",
@@ -135,8 +172,8 @@ const styles = StyleSheet.create({
   },
   option: {
     padding: 16,
-    borderRadius: 12,
-    minHeight: 52,
+    borderRadius: 8,
+    minHeight: 48,
     flexDirection: "row",
     gap: 12,
     alignItems: "center",

@@ -5,6 +5,7 @@ import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { AuthProvider, useAuth } from "../context/AuthContext";
 import { colors, ui } from "../theme";
 import { messageOf } from "../services/api";
+import { useFonts } from "expo-font";
 
 function Navigation() {
   const { token, loading, error, restore, logout } = useAuth();
@@ -55,12 +56,27 @@ function Navigation() {
   );
 }
 export default function RootLayout() {
+  const [loaded, fontError] = useFonts({
+    BreeSerif: require("../../assets/fonts/BreeSerif-Regular.ttf"),
+    FugazOne: require("../../assets/fonts/FugazOne-Regular.ttf"),
+  });
   return (
     <SafeAreaProvider>
-      <AuthProvider>
-        <StatusBar style="dark" />
-        <Navigation />
-      </AuthProvider>
+      {!loaded && !fontError ? (
+        <View
+          style={[
+            ui.screen,
+            { alignItems: "center", justifyContent: "center" },
+          ]}
+        >
+          <ActivityIndicator color={colors.wine} size="large" />
+        </View>
+      ) : (
+        <AuthProvider>
+          <StatusBar style="dark" />
+          <Navigation />
+        </AuthProvider>
+      )}
     </SafeAreaProvider>
   );
 }

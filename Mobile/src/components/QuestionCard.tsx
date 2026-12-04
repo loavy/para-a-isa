@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Alert,
   Image,
@@ -6,46 +6,66 @@ import {
   Pressable,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from "react-native";
-import { colors, ui } from "../theme";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { colors, fonts } from "../theme";
 import { imageUrl } from "../services/api";
 import type { Question } from "../types";
 
-export type AnswerState = { selected: string; revealed: boolean };
-type Props = {
-  question: Question;
-  answer: AnswerState;
-  onAnswer: (answer: AnswerState) => void;
-};
+type Props = { question: Question; revealed: boolean; onToggle: () => void };
+
 function QuestionImage({ path }: { path: string }) {
   const [ratio, setRatio] = useState(1.4);
   const [failed, setFailed] = useState(false);
-  return failed ? (
-    <Text style={ui.error}>
-      Não foi possível carregar a imagem desta questão.
-    </Text>
-  ) : (
+  const uri = imageUrl(path);
+  useEffect(() => {
+    let active = true;
+    // getSize funciona em Android, iOS e web sem depender do evento onLoad.
+    Image.getSize(
+      uri,
+      (width, height) => {
+        if (active && width > 0 && height > 0) setRatio(width / height);
+      },
+      () => {},
+    );
+    return () => {
+      active = false;
+    };
+  }, [uri]);
+  if (failed)
+    return (
+      <Text style={styles.imageError}>
+        Não foi possível carregar a imagem desta questão.
+      </Text>
+    );
+  return (
     <Image
-      source={{ uri: imageUrl(path) }}
-      style={{ width: "100%", aspectRatio: ratio }}
+      source={{ uri }}
+      style={{
+        width: "100%",
+        maxWidth: 760,
+        alignSelf: "center",
+        aspectRatio: ratio,
+        marginVertical: 16,
+      }}
       resizeMode="contain"
       accessibilityLabel="Imagem do enunciado"
-      onLoad={({ nativeEvent }) => {
-        const { width, height } = nativeEvent.source;
-        if (width && height) setRatio(width / height);
-      }}
       onError={() => setFailed(true)}
     />
   );
 }
-export function QuestionCard({ question: q, answer, onAnswer }: Props) {
-  const alternatives = ["a", "b", "c", "d", "e"]
-    .map((letter) => ({
-      letter,
-      text: q[`alt_${letter}` as keyof Question] as string | null,
-    }))
-    .filter((option) => option.text?.trim());
+
+export function QuestionCard({ question: q, revealed, onToggle }: Props) {
+  const { width } = useWindowDimensions();
+  const alternatives = [q.alt_a, q.alt_b, q.alt_c, q.alt_d, q.alt_e].filter(
+    (text) => text?.trim(),
+  );
+  const bodyStyle = [
+    styles.body,
+    { fontSize: width <= 480 ? 14 : 15, lineHeight: width <= 480 ? 20 : 22 },
+  ];
   async function openMaterial() {
     const url = q.material?.trim();
     if (!/^https?:\/\//i.test(url)) {
@@ -62,80 +82,65 @@ export function QuestionCard({ question: q, answer, onAnswer }: Props) {
     }
   }
   return (
-    <View style={ui.card}>
-      <View style={styles.meta}>
-        <Text style={styles.badge}>
-          {q.instituicao} · {q.ano}
-        </Text>
-        <Text style={styles.difficulty}>{q.nomed || "Sem classificação"}</Text>
-      </View>
-      <Text style={ui.eyebrow}>{q.nomet}</Text>
-      <Text selectable style={ui.body}>
-        {q.enunciado}
-      </Text>
-      {q.imagem?.trim() ? <QuestionImage path={q.imagem} /> : null}
-      <View
-        style={{ gap: 10 }}
-        accessibilityRole="radiogroup"
-        accessibilityLabel="Alternativas"
-      >
-        {alternatives.map(({ letter, text }) => (
-          <Pressable
-            key={letter}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: answer.selected === letter }}
-            accessibilityLabel={text || undefined}
-            onPress={() => onAnswer({ ...answer, selected: letter })}
-            style={[
-              styles.alternative,
-              answer.selected === letter && styles.selected,
-            ]}
-          >
-            <Text
-              style={[
-                styles.letter,
-                answer.selected === letter && {
-                  color: colors.white,
-                  backgroundColor: colors.wine,
-                },
-              ]}
-            >
-              {letter.toUpperCase()}
-            </Text>
-            <Text style={[ui.body, { flex: 1 }]}>
-              {text?.replace(/^\s*[a-eA-E]\s*[).:-]\s*/, "")}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
+    <View
+      style={[
+        styles.question,
+        {
+          paddingVertical: width <= 480 ? 16 : 22,
+          paddingHorizontal: width <= 480 ? 14 : 20,
+        },
+      ]}
+      testID={"questao-" + q.idq}
+    >
       <Pressable
         accessibilityRole="button"
-        accessibilityState={{ expanded: answer.revealed }}
-        onPress={() => onAnswer({ ...answer, revealed: !answer.revealed })}
-        style={ui.secondary}
+        accessibilityLabel={
+          (revealed
+            ? "Ocultar resposta da questão "
+            : "Ver resposta da questão ") + q.idq
+        }
+        accessibilityState={{ expanded: revealed }}
+        onPress={onToggle}
+        style={styles.summary}
       >
-        <Text style={ui.secondaryText}>
-          {answer.revealed ? "Ocultar gabarito" : "Ver gabarito e comentário"}
-        </Text>
+        <Text style={[bodyStyle, { marginBottom: 16 }]}>{q.enunciado}</Text>
+        {q.imagem?.trim() ? (
+          <QuestionImage key={q.imagem} path={q.imagem} />
+        ) : null}
+        {alternatives.map((text, index) => (
+          <Text key={index} style={[bodyStyle, { marginVertical: 4 }]}>
+            {text}
+          </Text>
+        ))}
+        <MaterialCommunityIcons
+          name={revealed ? "chevron-down" : "chevron-left"}
+          size={23}
+          color={colors.white}
+          style={styles.expand}
+        />
       </Pressable>
-      {answer.revealed && (
-        <View style={styles.explanation}>
-          <Text style={ui.label}>Gabarito</Text>
-          <Text selectable style={ui.body}>
+      {revealed && (
+        <View style={styles.answer}>
+          <Text selectable style={bodyStyle}>
+            <Text style={styles.bold}>Resposta: </Text>
             {q.resposta}
           </Text>
-          <Text style={[ui.label, { marginTop: 12 }]}>Comentário</Text>
-          <Text selectable style={ui.body}>
+          <Text selectable style={[bodyStyle, { marginTop: 12 }]}>
+            <Text style={styles.bold}>Comentário: </Text>
             {q.comentario}
           </Text>
           {q.material?.trim() ? (
-            <Pressable
-              accessibilityRole="link"
-              onPress={() => void openMaterial()}
-              style={[ui.button, { marginTop: 16 }]}
-            >
-              <Text style={ui.buttonText}>Abrir material de apoio ↗</Text>
-            </Pressable>
+            <View style={{ marginTop: 12, gap: 4 }}>
+              <Text style={[bodyStyle, styles.bold]}>Material de apoio:</Text>
+              <Pressable
+                accessibilityRole="link"
+                onPress={() => void openMaterial()}
+              >
+                <Text style={[bodyStyle, { textDecorationLine: "underline" }]}>
+                  {q.material}
+                </Text>
+              </Pressable>
+            </View>
           ) : null}
         </View>
       )}
@@ -143,43 +148,22 @@ export function QuestionCard({ question: q, answer, onAnswer }: Props) {
   );
 }
 const styles = StyleSheet.create({
-  meta: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: 8,
+  question: { backgroundColor: colors.wine, marginHorizontal: 12 },
+  summary: { paddingBottom: 24 },
+  body: { color: colors.white, fontFamily: fonts.question },
+  bold: { fontWeight: "700" },
+  expand: { position: "absolute", right: 0, bottom: 0 },
+  answer: {
+    marginTop: 12,
+    paddingTop: 14,
+    borderTopWidth: 2,
+    borderTopColor: "rgba(255, 255, 255, 0.65)",
   },
-  badge: {
-    backgroundColor: colors.cream,
-    color: colors.wine,
-    fontSize: 12,
-    fontWeight: "800",
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
+  imageError: {
+    fontFamily: fonts.question,
+    color: colors.cream,
+    fontSize: 14,
+    lineHeight: 20,
+    paddingVertical: 12,
   },
-  difficulty: { color: colors.muted, fontSize: 12, fontWeight: "600" },
-  alternative: {
-    flexDirection: "row",
-    gap: 12,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: 12,
-    alignItems: "flex-start",
-    minHeight: 48,
-  },
-  selected: { borderColor: colors.wine, backgroundColor: "#fff3d6" },
-  letter: {
-    borderRadius: 8,
-    overflow: "hidden",
-    backgroundColor: colors.paper,
-    color: colors.wine,
-    padding: 6,
-    fontWeight: "800",
-    minWidth: 30,
-    textAlign: "center",
-  },
-  explanation: { borderTopWidth: 1, borderColor: colors.line, paddingTop: 16 },
 });

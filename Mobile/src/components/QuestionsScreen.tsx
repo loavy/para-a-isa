@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  FlatList,
+  ScrollView,
   Pressable,
   RefreshControl,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from "react-native";
 import { useAuth } from "../context/AuthContext";
@@ -13,11 +14,11 @@ import { messageOf, request } from "../services/api";
 import { colors, ui } from "../theme";
 import type { Area, FilterOptions, Filters, Question } from "../types";
 import { FilterSelect } from "./FilterSelect";
-import { QuestionCard, type AnswerState } from "./QuestionCard";
+import { QuestionCard } from "./QuestionCard";
+import { SiteHero } from "./SiteHero";
 
 const emptyFilters: Filters = { nomet: "", instituicao: "", nomed: "" };
 const emptyOptions: FilterOptions = { temas: [], bancas: [], dificuldades: [] };
-const emptyAnswer: AnswerState = { selected: "", revealed: false };
 
 export function QuestionsScreen({ area }: { area: Area }) {
   const { token, handleError } = useAuth();
@@ -28,10 +29,11 @@ export function QuestionsScreen({ area }: { area: Area }) {
     questions: Question[];
     error: string;
   }>({ key: "", questions: [], error: "" });
-  const [answers, setAnswers] = useState<Record<number, AnswerState>>({});
+  const [answers, setAnswers] = useState<Record<number, boolean>>({});
   const [filterError, setFilterError] = useState("");
   const [reload, setReload] = useState(0);
-  const [showFilters, setShowFilters] = useState(false);
+  const { width } = useWindowDimensions();
+  const stacked = width <= 700;
   const query = new URLSearchParams({ nomea: area });
   Object.entries(filters).forEach(([key, value]) => {
     if (value) query.set(key, value);
@@ -92,19 +94,13 @@ export function QuestionsScreen({ area }: { area: Area }) {
     return () => controller.abort();
   }, [queryString, requestKey, token, handleError]);
 
-  const count = Object.values(filters).filter(Boolean).length;
   function change(key: keyof Filters, value: string) {
     setFilters((previous) => ({ ...previous, [key]: value }));
   }
   return (
-    <FlatList
-      style={ui.screen}
-      contentContainerStyle={styles.list}
-      data={questions}
-      keyExtractor={(item) => String(item.idq)}
-      extraData={answers}
-      initialNumToRender={3}
-      windowSize={5}
+    <ScrollView
+      style={ui.page}
+      contentContainerStyle={{ paddingBottom: 16 }}
       refreshControl={
         <RefreshControl
           refreshing={loading}
@@ -113,100 +109,83 @@ export function QuestionsScreen({ area }: { area: Area }) {
           colors={[colors.wine]}
         />
       }
-      ListHeaderComponent={
-        <View style={{ gap: 18, marginBottom: 20 }}>
-          <Text style={ui.eyebrow}>UMA QUESTÃO DE CADA VEZ</Text>
-          <Text style={ui.title}>
-            {area === "Gramática"
-              ? "Explore a língua."
-              : "Entre nas histórias."}
-          </Text>
-          <Text style={ui.subtitle}>
-            Escolha suas questões e estude com gabarito comentado.
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ expanded: showFilters }}
-            onPress={() => setShowFilters(!showFilters)}
-            style={ui.secondary}
-          >
-            <Text style={ui.secondaryText}>
-              {showFilters
-                ? "Fechar filtros"
-                : `Filtrar questões${count ? ` (${count})` : ""}`}
-            </Text>
-          </Pressable>
-          {showFilters && (
-            <View style={[ui.card, { padding: 16 }]}>
-              <FilterSelect
-                label="Tema"
-                value={filters.nomet}
-                options={options.temas}
-                onChange={(value) => change("nomet", value)}
-              />
-              <FilterSelect
-                label="Banca"
-                value={filters.instituicao}
-                options={options.bancas}
-                onChange={(value) => change("instituicao", value)}
-              />
-              <FilterSelect
-                label="Dificuldade"
-                value={filters.nomed}
-                options={options.dificuldades}
-                onChange={(value) => change("nomed", value)}
-              />
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => setFilters(emptyFilters)}
-                style={ui.secondary}
-              >
-                <Text style={ui.secondaryText}>Limpar filtros</Text>
-              </Pressable>
-            </View>
-          )}
-          {filterError ? (
-            <View style={{ gap: 8 }}>
-              <Text style={ui.error} accessibilityRole="alert">
-                {filterError}
-              </Text>
-              <Pressable
-                accessibilityRole="button"
-                style={ui.secondary}
-                onPress={() => setReload((value) => value + 1)}
-              >
-                <Text style={ui.secondaryText}>Recarregar filtros</Text>
-              </Pressable>
-            </View>
-          ) : null}
-          {!loading && !error && (
-            <Text style={ui.label} accessibilityLiveRegion="polite">
-              {questions.length}{" "}
-              {questions.length === 1
-                ? "questão encontrada"
-                : "questões encontradas"}
-            </Text>
-          )}
+    >
+      <View>
+        <SiteHero title={area} />
+        <View
+          style={[
+            styles.filters,
+            {
+              flexDirection: stacked ? "column" : "row",
+              alignItems: stacked ? "stretch" : "center",
+              gap: stacked ? 12 : 32,
+              marginHorizontal: stacked ? 12 : 24,
+              marginBottom: stacked ? 20 : 62,
+              paddingVertical: stacked ? 12 : 4,
+              paddingHorizontal: stacked ? 12 : 16,
+            },
+          ]}
+        >
+          <FilterSelect
+            label="Matéria"
+            placeholder="Todos os Temas"
+            value={filters.nomet}
+            options={options.temas}
+            onChange={(value) => change("nomet", value)}
+          />
+          <FilterSelect
+            label="Banca"
+            placeholder="Todas as Bancas"
+            value={filters.instituicao}
+            options={options.bancas}
+            onChange={(value) => change("instituicao", value)}
+          />
+          <FilterSelect
+            label="Dificuldade"
+            placeholder="Todas as Dificuldades"
+            value={filters.nomed}
+            options={options.dificuldades}
+            onChange={(value) => change("nomed", value)}
+          />
         </View>
-      }
-      renderItem={({ item }) => (
-        <QuestionCard
-          question={item}
-          answer={answers[item.idq] || emptyAnswer}
-          onAnswer={(answer) =>
-            setAnswers((previous) => ({ ...previous, [item.idq]: answer }))
-          }
-        />
-      )}
-      ItemSeparatorComponent={() => <View style={{ height: 18 }} />}
-      ListEmptyComponent={
-        loading ? (
-          <View style={styles.empty}>
-            <ActivityIndicator color={colors.wine} size="large" />
-            <Text style={ui.subtitle}>Carregando questões...</Text>
+        {filterError ? (
+          <View style={styles.notice}>
+            <Text style={ui.error} accessibilityRole="alert">
+              {filterError}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              style={ui.secondary}
+              onPress={() => setReload((value) => value + 1)}
+            >
+              <Text style={ui.secondaryText}>Recarregar filtros</Text>
+            </Pressable>
+          </View>
+        ) : null}
+      </View>
+      <View style={{ gap: 12 }}>
+        {questions.map((item) => (
+          <QuestionCard
+            key={item.idq}
+            question={item}
+            revealed={!!answers[item.idq]}
+            onToggle={() =>
+              setAnswers((previous) => ({
+                ...previous,
+                [item.idq]: !previous[item.idq],
+              }))
+            }
+          />
+        ))}
+      </View>
+      {questions.length === 0 &&
+        (loading ? (
+          <View style={styles.notice}>
+            <ActivityIndicator color={colors.wine} />
+            <Text style={ui.body}>Carregando questões...</Text>
           </View>
         ) : error ? (
-          <View style={{ gap: 12 }}>
+          <View style={styles.notice}>
             <Text style={ui.error} accessibilityRole="alert">
               {error}
             </Text>
@@ -219,33 +198,21 @@ export function QuestionsScreen({ area }: { area: Area }) {
             </Pressable>
           </View>
         ) : (
-          <View style={styles.empty}>
-            <Text style={[ui.title, { fontSize: 22 }]}>
-              Nenhuma questão por aqui.
+          <View style={styles.notice}>
+            <Text style={ui.body}>
+              Nenhuma questão encontrada para esses filtros.
             </Text>
-            <Text style={ui.subtitle}>
-              Experimente outros filtros para continuar estudando.
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              style={ui.secondary}
-              onPress={() => setFilters(emptyFilters)}
-            >
-              <Text style={ui.secondaryText}>Limpar filtros</Text>
-            </Pressable>
           </View>
-        )
-      }
-    />
+        ))}
+    </ScrollView>
   );
 }
 const styles = StyleSheet.create({
-  list: {
-    padding: 20,
-    paddingBottom: 36,
-    maxWidth: 720,
-    width: "100%",
-    alignSelf: "center",
+  filters: {
+    minHeight: 62,
+    marginTop: 18,
+    borderRadius: 14,
+    backgroundColor: colors.wine,
   },
-  empty: { gap: 16, paddingVertical: 24, alignItems: "center" },
+  notice: { marginHorizontal: 12, paddingVertical: 16, gap: 12 },
 });
