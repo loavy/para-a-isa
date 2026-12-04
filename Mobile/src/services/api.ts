@@ -1,11 +1,6 @@
-import { Platform } from "react-native";
-
-const developmentUrl =
-  Platform.OS === "android" ? "http://10.0.2.2:3000" : "http://localhost:3000";
-const publishedWeb = Platform.OS === "web" && !__DEV__;
-export const API_URL = (
-  process.env.EXPO_PUBLIC_API_URL || (publishedWeb ? "" : developmentUrl)
-).replace(/\/+$/, "");
+export const API_URL = (process.env.EXPO_PUBLIC_API_URL || "")
+  .trim()
+  .replace(/\/+$/, "");
 
 export class ApiError extends Error {
   constructor(
@@ -25,9 +20,9 @@ export async function request<T>(
   path: string,
   options: Options = {},
 ): Promise<T> {
-  if (!API_URL && Platform.OS === "web") {
+  if (!API_URL) {
     throw new Error(
-      "Defina EXPO_PUBLIC_API_URL com a URL pública da API na Vercel e publique novamente o aplicativo.",
+      "O endereço do serviço não foi configurado para este aplicativo.",
     );
   }
   const controller = new AbortController();
