@@ -1,5 +1,4 @@
 import { Platform, StyleSheet } from "react-native";
-
 export const colors = {
   wine: "#46151b",
   cream: "#fbde9c",
@@ -14,7 +13,6 @@ export const fonts = {
   display: "FugazOne",
   question: Platform.OS === "android" ? "serif" : "Georgia",
 };
-
 export const ui = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
   page: {

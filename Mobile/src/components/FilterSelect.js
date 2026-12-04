@@ -11,25 +11,11 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { colors, fonts, ui } from "../theme";
-
-type Props = {
-  label: string;
-  value: string;
-  placeholder: string;
-  options: string[];
-  onChange: (value: string) => void;
-};
-export function FilterSelect({
-  label,
-  value,
-  placeholder,
-  options,
-  onChange,
-}: Props) {
+export function FilterSelect({ label, value, placeholder, options, onChange }) {
   const [open, setOpen] = useState(false);
   const { width } = useWindowDimensions();
   const stacked = width <= 700;
-  function select(next: string) {
+  function select(next) {
     onChange(next);
     setOpen(false);
   }

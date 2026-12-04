@@ -8,8 +8,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors, fonts } from "../theme";
 import { SiteNavbar } from "./SiteNavbar";
-
-export function SiteHero({ title }: { title: string }) {
+export function SiteHero({ title }) {
   const { width, height } = useWindowDimensions();
   const heroHeight = height * (width <= 480 ? 0.62 : width <= 700 ? 0.72 : 1);
   const titleSize =

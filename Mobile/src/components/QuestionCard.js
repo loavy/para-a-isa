@@ -12,11 +12,7 @@ import {
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { colors, fonts } from "../theme";
 import { imageUrl } from "../services/api";
-import type { Question } from "../types";
-
-type Props = { question: Question; revealed: boolean; onToggle: () => void };
-
-function QuestionImage({ path }: { path: string }) {
+function QuestionImage({ path }) {
   const [ratio, setRatio] = useState(1.4);
   const [failed, setFailed] = useState(false);
   const uri = imageUrl(path);
@@ -56,8 +52,7 @@ function QuestionImage({ path }: { path: string }) {
     />
   );
 }
-
-export function QuestionCard({ question: q, revealed, onToggle }: Props) {
+export function QuestionCard({ question: q, revealed, onToggle }) {
   const { width } = useWindowDimensions();
   const alternatives = [q.alt_a, q.alt_b, q.alt_c, q.alt_d, q.alt_e].filter(
     (text) => text?.trim(),

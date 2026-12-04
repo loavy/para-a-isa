@@ -8,7 +8,6 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SiteHero } from "../../components/SiteHero";
 import { colors, fonts, ui } from "../../theme";
-
 export default function Home() {
   const { width } = useWindowDimensions();
   const narrow = width <= 480;

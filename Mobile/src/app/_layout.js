@@ -6,7 +6,6 @@ import { AuthProvider, useAuth } from "../context/AuthContext";
 import { colors, ui } from "../theme";
 import { messageOf } from "../services/api";
 import { useFonts } from "expo-font";
-
 function Navigation() {
   const { token, loading, error, restore, logout } = useAuth();
   if (loading || error)

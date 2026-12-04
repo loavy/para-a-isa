@@ -17,7 +17,6 @@ import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useAuth } from "../context/AuthContext";
 import { colors, fonts, ui } from "../theme";
 import { messageOf } from "../services/api";
-
 export default function Login() {
   const { login } = useAuth();
   const { width, height } = useWindowDimensions();
@@ -27,7 +26,6 @@ export default function Login() {
   const [error, setError] = useState("");
   const compact = width <= 480;
   const titleSize = Math.max(80, Math.min(136, width * 0.16));
-
   async function submit() {
     if (busy) return;
     if (!email.trim() || !password) {

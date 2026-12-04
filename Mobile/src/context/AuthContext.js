@@ -4,25 +4,14 @@ import {
   useContext,
   useEffect,
   useState,
-  type ReactNode,
 } from "react";
 import * as SessionStorage from "../services/sessionStorage";
 import { Alert } from "react-native";
 import { ApiError, messageOf, request } from "../services/api";
-
 const TOKEN_KEY = "hub.jwt";
-type Auth = {
-  token: string | null;
-  loading: boolean;
-  error: string;
-  login: (email: string, password: string) => Promise<void>;
-  logout: () => Promise<void>;
-  restore: () => Promise<void>;
-  handleError: (error: unknown) => void;
-};
-const AuthContext = createContext<Auth | null>(null);
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [token, setToken] = useState<string | null>(null);
+const AuthContext = createContext(null);
+export function AuthProvider({ children }) {
+  const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const loadSavedSession = useCallback(() => {
@@ -61,7 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setToken(null);
     setError("");
   }, []);
-  const handleError = useCallback((err: unknown) => {
+  const handleError = useCallback((err) => {
     if (err instanceof ApiError && err.status === 401) {
       setToken(null);
       void SessionStorage.deleteItemAsync(TOKEN_KEY).catch(() => {
@@ -72,8 +61,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
     }
   }, []);
-  async function login(email: string, password: string) {
-    const data = await request<{ token: string }>("/api/auth/login", {
+  async function login(email, password) {
+    const data = await request("/api/auth/login", {
       method: "POST",
       body: { email: email.trim(), password },
     });

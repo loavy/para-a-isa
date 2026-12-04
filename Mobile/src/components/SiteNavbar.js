@@ -10,13 +10,11 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { messageOf } from "../services/api";
 import { colors, fonts } from "../theme";
-
 const links = [
   { label: "Banco", href: "/" },
   { label: "Literatura", href: "/literatura" },
   { label: "Gramática", href: "/gramatica" },
-] as const;
-
+];
 export function SiteNavbar() {
   const { width } = useWindowDimensions();
   const { logout } = useAuth();

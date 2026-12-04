@@ -1,13 +1,13 @@
 # Banco de Questões — React Native
 
-Aplicativo de Língua Portuguesa em React Native com Expo e TypeScript, para Android, iOS e web. Consome a API já publicada, configurada por `EXPO_PUBLIC_API_URL`.
+Aplicativo de Língua Portuguesa em React Native com Expo, escrito em JavaScript, para Android, iOS e web. Consome a API já publicada, configurada por `EXPO_PUBLIC_API_URL`.
 
 ## Arquivos do aplicativo
 
 - `Mobile/src/`: telas, componentes, navegação, autenticação e chamadas à API.
 - `Mobile/assets/`: imagens, ícones, fontes e suas licenças.
 - `Mobile/package.json` e `package-lock.json`: dependências e comandos.
-- `Mobile/app.json`, `tsconfig.json` e `eslint.config.js`: configuração do Expo e verificação de código.
+- `Mobile/app.json` e `eslint.config.js`: configuração do Expo e verificação de JavaScript.
 - `Mobile/vercel.json`: publicação da versão web.
 - `Mobile/.env.example`: modelo da única variável pública necessária.
 
@@ -27,7 +27,6 @@ Para abrir no navegador, execute `npm.cmd run web`. Entre com a conta já cadast
 ## Verificar e publicar
 
 ```powershell
-npm.cmd run typecheck
 npm.cmd run lint
 npm.cmd run build:web
 ```

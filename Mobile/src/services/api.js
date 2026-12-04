@@ -1,25 +1,13 @@
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL || "")
   .trim()
   .replace(/\/+$/, "");
-
 export class ApiError extends Error {
-  constructor(
-    message: string,
-    public status: number,
-  ) {
+  constructor(message, status) {
     super(message);
+    this.status = status;
   }
 }
-type Options = {
-  method?: string;
-  body?: unknown;
-  token?: string;
-  signal?: AbortSignal;
-};
-export async function request<T>(
-  path: string,
-  options: Options = {},
-): Promise<T> {
+export async function request(path, options = {}) {
   if (!API_URL) {
     throw new Error(
       "O endereço do serviço não foi configurado para este aplicativo.",
@@ -51,7 +39,7 @@ export async function request<T>(
       throw new Error(
         "O servidor enviou uma resposta inesperada. Tente novamente.",
       );
-    return data as T;
+    return data;
   } catch (error) {
     if (options.signal?.aborted) throw error;
     if (error instanceof ApiError) throw error;
@@ -67,11 +55,11 @@ export async function request<T>(
     options.signal?.removeEventListener("abort", abort);
   }
 }
-export function imageUrl(path: string) {
+export function imageUrl(path) {
   if (/^https?:\/\//i.test(path)) return path;
   return `${API_URL}/assets/${encodeURIComponent(path.replace(/\\/g, "/").split("/").pop() || "")}`;
 }
-export function messageOf(error: unknown) {
+export function messageOf(error) {
   return error instanceof Error
     ? error.message
     : "Ocorreu um erro. Tente novamente.";

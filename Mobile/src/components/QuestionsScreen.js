@@ -12,24 +12,17 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { messageOf, request } from "../services/api";
 import { colors, ui } from "../theme";
-import type { Area, FilterOptions, Filters, Question } from "../types";
 import { FilterSelect } from "./FilterSelect";
 import { QuestionCard } from "./QuestionCard";
 import { SiteHero } from "./SiteHero";
-
-const emptyFilters: Filters = { nomet: "", instituicao: "", nomed: "" };
-const emptyOptions: FilterOptions = { temas: [], bancas: [], dificuldades: [] };
-
-export function QuestionsScreen({ area }: { area: Area }) {
+const emptyFilters = { nomet: "", instituicao: "", nomed: "" };
+const emptyOptions = { temas: [], bancas: [], dificuldades: [] };
+export function QuestionsScreen({ area }) {
   const { token, handleError } = useAuth();
-  const [filters, setFilters] = useState<Filters>(emptyFilters);
-  const [options, setOptions] = useState<FilterOptions>(emptyOptions);
-  const [result, setResult] = useState<{
-    key: string;
-    questions: Question[];
-    error: string;
-  }>({ key: "", questions: [], error: "" });
-  const [answers, setAnswers] = useState<Record<number, boolean>>({});
+  const [filters, setFilters] = useState(emptyFilters);
+  const [options, setOptions] = useState(emptyOptions);
+  const [result, setResult] = useState({ key: "", questions: [], error: "" });
+  const [answers, setAnswers] = useState({});
   const [filterError, setFilterError] = useState("");
   const [reload, setReload] = useState(0);
   const { width } = useWindowDimensions();
@@ -43,14 +36,13 @@ export function QuestionsScreen({ area }: { area: Area }) {
   const loading = result.key !== requestKey;
   const questions = loading ? [] : result.questions;
   const error = loading ? "" : result.error;
-
   useEffect(() => {
     if (!token) return;
     const controller = new AbortController();
-    request<FilterOptions>(
-      `/api/questoes/filtros?nomea=${encodeURIComponent(area)}`,
-      { token, signal: controller.signal },
-    )
+    request(`/api/questoes/filtros?nomea=${encodeURIComponent(area)}`, {
+      token,
+      signal: controller.signal,
+    })
       .then((data) => {
         if (
           !Array.isArray(data.temas) ||
@@ -71,11 +63,10 @@ export function QuestionsScreen({ area }: { area: Area }) {
       });
     return () => controller.abort();
   }, [area, token, reload, handleError]);
-
   useEffect(() => {
     if (!token) return;
     const controller = new AbortController();
-    request<Question[]>(`/api/questoes?${queryString}`, {
+    request(`/api/questoes?${queryString}`, {
       token,
       signal: controller.signal,
     })
@@ -93,8 +84,7 @@ export function QuestionsScreen({ area }: { area: Area }) {
       });
     return () => controller.abort();
   }, [queryString, requestKey, token, handleError]);
-
-  function change(key: keyof Filters, value: string) {
+  function change(key, value) {
     setFilters((previous) => ({ ...previous, [key]: value }));
   }
   return (
