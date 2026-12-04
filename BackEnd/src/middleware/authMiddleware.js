@@ -20,11 +20,14 @@ function verificarToken(req, res, next) {
  const token = authHeader.split(' ')[1];
 
 
- //pega a chave secreta pra validar o token, se nao usa a padrão
+  if (!process.env.JWT_SECRET) {
+    return res.status(503).json({ mensagem: 'Autenticação não configurada no servidor' });
+  }
+
   try {
-    const secret = process.env.JWT_SECRET || 'secret_jwt_default';
+    const secret = process.env.JWT_SECRET;
    //guarda os dados no token
-    const payload = jwt.verify(token, secret);
+    const payload = jwt.verify(token, secret, { algorithms: ['HS256'] });
     req.user = payload;
     next();
   } catch (erro) {

@@ -2,16 +2,30 @@
   "name": "backend",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
-"scripts": {
-  "start": "node app.js",
-  "test": "jest"
-},
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "usuario:criar": "node scripts/criar-usuario.js",
+    "usuario:sql": "node scripts/criar-usuario.js --sql",
+    "db:check": "node scripts/check-db.js",
+    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand"
+  },
+  "jest": {
+    "rootDir": "..",
+    "testMatch": [
+      "<rootDir>/testes/**/*.test.js"
+    ],
+    "modulePaths": [
+      "<rootDir>/BackEnd/node_modules"
+    ],
+    "testEnvironment": "node"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
@@ -19,6 +33,7 @@
     "pg": "^8.20.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "jest": "^30.5.2",
     "nodemon": "^3.1.14"
   }

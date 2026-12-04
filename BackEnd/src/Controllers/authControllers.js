@@ -1,30 +1,28 @@
-// Importa o jsonwebtoken, para verificação de segurança por token
 const jwt = require('jsonwebtoken');
+const usuarios = require('../Models/usuarioModel');
+const { validarEmail, verificarSenha } = require('../services/senhas');
 
-// Carrega as informações do usuário de acordo com o .env
-const AUTH_USER = process.env.AUTH_USER;
-const AUTH_PASSWORD = process.env.AUTH_PASSWORD;
-
-// Função de login para autenticação
-function login(req, res) {
-  const { email, password } = req.body;
-
-  if (!email || !password) {
-    return res.status(400).json({ mensagem: 'E-mail e senha são obrigatórios' });
+async function login(req, res) {
+  const { email, password } = req.body || {};
+  if (!validarEmail(email) || typeof password !== 'string' || !password) {
+    return res.status(400).json({ mensagem: 'E-mail válido e senha são obrigatórios' });
   }
-
-  if (email !== AUTH_USER || password !== AUTH_PASSWORD) {
-    return res.status(401).json({ mensagem: 'Credenciais inválidas' });
+  if (!process.env.JWT_SECRET) {
+    return res.status(503).json({ mensagem: 'Autenticação não configurada no servidor' });
   }
-
-  const payload = { email };
-  const secret = process.env.JWT_SECRET || 'secret_jwt_default';
-  const token = jwt.sign(payload, secret, { expiresIn: '2h' });
-
-  res.status(200).json({ token });
+  try {
+    const usuario = await usuarios.buscarPorEmail(email.trim().toLowerCase());
+    if (!usuario || !usuario.ativo || !await verificarSenha(password, usuario.senha_hash)) {
+      return res.status(401).json({ mensagem: 'Credenciais inválidas' });
+    }
+    const token = jwt.sign(
+      { email: usuario.email, nome: usuario.nome }, process.env.JWT_SECRET,
+      { subject: String(usuario.id_usuario), expiresIn: '2h', algorithm: 'HS256' }
+    );
+    return res.status(200).json({ token });
+  } catch (erro) {
+    console.error('Erro ao autenticar usuário:', erro.code || 'Falha interna');
+    return res.status(500).json({ mensagem: 'Não foi possível entrar. Tente novamente.' });
+  }
 }
-
-//Exporta a função login
-module.exports = {
-  login
-};
+module.exports = { login };

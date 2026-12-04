@@ -40,7 +40,8 @@ test('Deve retornar questões encontradas', async () => {
     expect(filtroModel.buscarQuestoes).toHaveBeenCalledWith(
         'Literatura',
         'ENEM',
-        'Fácil'
+        'Fácil',
+        undefined
     );
 
     expect(res.status).toHaveBeenCalledWith(200);
@@ -57,6 +58,7 @@ test('Deve realizar consulta quando nenhum filtro for informado', async () => {
     await buscarQuestoes(req, res);
 
     expect(filtroModel.buscarQuestoes).toHaveBeenCalledWith(
+        undefined,
         undefined,
         undefined,
         undefined

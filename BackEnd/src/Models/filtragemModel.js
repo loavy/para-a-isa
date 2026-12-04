@@ -1,7 +1,7 @@
 const pool = require("../Config/database");
 
 // Monta uma busca no banco de acordo com os filtros escolhidos.
-async function buscarQuestoes(nomet, instituicao, nomed) {
+async function buscarQuestoes(nomet, instituicao, nomed, nomea) {
     let sql = `
         SELECT * FROM filtragem
         WHERE 1=1
@@ -28,24 +28,25 @@ async function buscarQuestoes(nomet, instituicao, nomed) {
         contador++;
     }
 
-    // Executa a consulta principal
+    if (nomea) {
+        sql += ` AND nomea = $${contador}`;
+        valores.push(nomea);
+    }
+
+    sql += ' ORDER BY idq';
     const result = await pool.query(sql, valores);
-
-    // Diagnóstico do banco utilizado em produção
-    const diagnostico = await pool.query(`
-        SELECT
-            current_database() AS banco,
-            current_schema() AS esquema,
-            current_setting('search_path') AS caminho,
-            (SELECT COUNT(*) FROM filtragem) AS total_no_banco
-    `);
-
-    console.log("DIAGNÓSTICO DO BANCO:", diagnostico.rows[0]);
-    console.log("QUESTÕES RETORNADAS:", result.rows.length);
 
     return result.rows;
 }
 
-module.exports = {
-    buscarQuestoes
-};
+async function buscarFiltros(nomea) {
+    const resultado = await pool.query(`
+        SELECT DISTINCT nomet, instituicao, nomed FROM filtragem
+        WHERE ($1::text IS NULL OR nomea = $1)
+    `, [nomea || null]);
+    const listar = campo => [...new Set(resultado.rows.map(row => row[campo]).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    return { temas: listar('nomet'), bancas: listar('instituicao'), dificuldades: listar('nomed') };
+}
+
+module.exports = { buscarQuestoes, buscarFiltros };

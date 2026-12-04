@@ -7,6 +7,8 @@ const AuthController = require('../Controllers/authControllers');
 
 // Rota POST para login
 router.post('/login', AuthController.login);
+const { verificarToken } = require('../middleware/authMiddleware');
+router.get('/sessao', verificarToken, (req, res) => res.json({ email: req.user.email }));
 
 // Exporta a rota de login
 module.exports = router;

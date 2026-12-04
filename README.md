@@ -1,3 +1,11 @@
+> **Aplicativo React Native:** a implementação está em [`Mobile`](./Mobile). Consulte o [passo a passo para configurar o SQL, a API e o aplicativo](./Mobile/README.md).
+>
+> O fluxo do aplicativo é **React Native → API Node.js/Express → PostgreSQL**, usando o arquivo [`bd_LP.sql`](./bd_LP.sql).
+>
+> **Vercel e login pelo banco:** veja o [guia da API](./BackEnd/README.md). O SQL agora inclui `usuario`, com e-mail e hash da senha; `Mobile` também tem exportação web para a Vercel.
+>
+> **Publicação pelo GitHub:** [`DEPLOY.md`](./DEPLOY.md) lista as variáveis dos dois projetos Vercel e as proteções contra envio de credenciais.
+
 <span id="top"></span>
 <h1 align="center">
   <img src="https://i.pinimg.com/736x/ce/b0/5f/ceb05f23845eca7b618127f6ac81f4e1.jpg" width="128" />

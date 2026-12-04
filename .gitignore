@@ -1,8 +1,44 @@
 # Dependências
 node_modules/
 
-# Variáveis de Ambiente (NUNCA commitar!)
-.env
+# Variáveis locais; só os modelos sem valores reais entram no Git.
+.env*
+.envrc
+!.env.example
+.private/
+secrets/
+credentials/
+*credentials*.json
+.git-credentials
+.netrc
+.npmrc
+
+# Chaves, certificados privados e contas de serviço
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.mobileprovision
+id_rsa
+id_ed25519
+*service-account*.json
+
+# Cargas privadas de usuários e cópias de banco
+*.local.sql
+*.private.sql
+*.dump
+*.backup
+*.sql.gz
+
+# Ferramentas e arquivos gerados
+.expo/
+.vercel/
+dist/
+coverage/
+*.tsbuildinfo
 
 # Arquivos de banco SQLite
 *.sqlite

@@ -6,11 +6,15 @@ const { Pool } = require('pg');
 
 // Configuração da conexão com o PostgreSQL
 const pool = new Pool({
-    user: process.env.DB_USER,
-    host: process.env.DB_HOST,
-    database: process.env.DB_NAME,
-    password: process.env.DB_PASSWORD,
-    port: Number(process.env.DB_PORT),
+    ...(process.env.DATABASE_URL ? {
+        connectionString: process.env.DATABASE_URL
+    } : {
+        user: process.env.DB_USER,
+        host: process.env.DB_HOST,
+        database: process.env.DB_NAME,
+        password: process.env.DB_PASSWORD,
+        port: Number(process.env.DB_PORT || 5432)
+    }),
 
     // Supabase usa SSL por padrão; servidores locais podem desativá-lo via DB_SSL=false.
     ssl: process.env.DB_SSL === 'false'
@@ -19,6 +23,7 @@ const pool = new Pool({
 
     // Configurações para ambiente serverless
     max: 1,
+    allowExitOnIdle: true,
     idleTimeoutMillis: 10000,
     connectionTimeoutMillis: 10000
 });
