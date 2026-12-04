@@ -18,7 +18,7 @@ React Native implementa a interface do aplicativo. O servidor continua necessár
 - Enunciados e alternativas com respostas expansíveis, comentários, imagens e links para materiais de apoio.
 - Carregamento, mensagens de erro, nova tentativa e atualização ao puxar a lista.
 
-A interface preserva o visual do site em `FrontEnd`: imagem de fundo, fontes Bree Serif e Fugaz One, barra de navegação superior, cores, textos e filtros. Os arquivos das fontes e suas licenças ficam em `assets/fonts`. A abertura das respostas fica na memória enquanto a tela está aberta. O SQL tem uma tabela de usuários com e-mail e hash da senha. Histórico de respostas e sincronização de progresso não fazem parte do banco fornecido.
+A interface preserva o visual original: imagem de fundo, fontes Bree Serif e Fugaz One, barra de navegação superior, cores, textos e filtros. Os arquivos das fontes e suas licenças ficam em `assets/fonts`. A abertura das respostas fica na memória enquanto a tela está aberta. O SQL tem uma tabela de usuários com e-mail e hash da senha. Histórico de respostas e sincronização de progresso não fazem parte do banco fornecido.
 
 ## 1. Preparar o banco
 
